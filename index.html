@@ -273,3 +273,124 @@ document.getElementById('hwForm').classList.remove('show');
 document.getElementById('editToggle').textContent=h?'Изменить ДЗ':'Добавить ДЗ';
 document.getElementById('sheetOverlay').classList.add('open');
  }
+function closeSheet(){
+ document.getElementById('sheetOverlay').classList.remove('open');
+}
+
+function toggleForm(){
+ document.getElementById('hwForm').classList.toggle('show');
+}
+
+function saveHW(){
+ var text=document.getElementById('hwInput').value.trim();
+ HW=HW.filter(function(h){return !(h.day===activeDay&&h.lesson===activeLesson)});
+ if(text) HW.push({day:activeDay,lesson:activeLesson,text:text});
+ saveAllHW();
+ render();
+ openLessonHW(activeDay,activeLesson);
+}
+
+function deleteHW(){
+ HW=HW.filter(function(h){return !(h.day===activeDay&&h.lesson===activeLesson)});
+ saveAllHW();
+ render();
+ openLessonHW(activeDay,activeLesson);
+}
+
+function render(){
+ var tabs=document.getElementById('tabs');
+ tabs.innerHTML='';
+ DAYS.forEach(function(day,i){
+  var b=document.createElement('button');
+  b.className='tab'+(i===sel?' sel':'')+(i===today?' today':'');
+  b.textContent=day;
+  b.onclick=function(){sel=i;render()};
+  tabs.appendChild(b);
+ });
+
+ var d=slots(sel);
+ var current=nowMin();
+ var count=d.length;
+ var passed=d.filter(function(l){return current>l.b}).length;
+
+ document.getElementById('title').textContent=FULL[sel];
+ document.getElementById('date').textContent=
+  'Уроков: '+count+' · '+(sel===today?'Сегодня':'Расписание на день');
+
+ var status=document.getElementById('status');
+ var currentLesson=d.find(function(l){return current>=l.a&&current<=l.b});
+ var nextLesson=d.find(function(l){return current<l.a});
+
+ if(sel!==today){
+  status.innerHTML='<div class="st-l">РАСПИСАНИЕ</div><div class="st-m">'+FULL[sel]+'</div><div class="st-s">Всего уроков: '+count+'</div>';
+ }else if(currentLesson){
+  status.innerHTML='<div class="st-l">СЕЙЧАС ИДЁТ</div><div class="st-m">'+currentLesson.name+'</div><div class="st-s">До конца: '+dur(currentLesson.b-current)+'</div>';
+ }else if(nextLesson){
+  status.innerHTML='<div class="st-l">СЛЕДУЮЩИЙ УРОК</div><div class="st-m">'+nextLesson.name+'</div><div class="st-s">Начало в '+fmt(nextLesson.a)+'</div>';
+ }else{
+  status.innerHTML='<div class="st-l">УЧЕБНЫЙ ДЕНЬ</div><div class="st-m">Уроки закончились</div><div class="st-s">Можно отдыхать!</div>';
+ }
+
+ var percent=count?Math.round(passed/count*100):0;
+ status.innerHTML+='<div class="bar"><i style="width:'+percent+'%"></i></div>';
+
+ var dashboard=document.getElementById('dashboard');
+ var hwCount=HW.filter(function(h){return h.day===sel}).length;
+ dashboard.innerHTML=
+  '<div class="dash-stat"><small>Всего уроков</small><strong>'+count+'</strong><span>За день</span></div>'+
+  '<div class="dash-stat"><small>Осталось</small><strong>'+Math.max(0,count-passed)+'</strong><span>До конца дня</span></div>'+
+  '<div class="dash-stat"><small>Задания</small><strong>'+hwCount+'</strong><span>Записано</span></div>'+
+  '<div class="dash-note"><div class="dash-note-head"><b>Быстрая заметка</b><span>АВТОСОХРАНЕНИЕ</span></div><textarea id="quickNote" placeholder="Запиши важную мысль..."></textarea><div class="dash-note-foot">Заметка сохраняется на этом устройстве.</div></div>';
+
+ var note=document.getElementById('quickNote');
+ note.value=localStorage.getItem('pulseNote')||'';
+ note.oninput=function(){localStorage.setItem('pulseNote',note.value)};
+
+ var hw=document.getElementById('hw');
+ hw.innerHTML='<div class="hw-h">Домашние задания <b>'+hwCount+' ЗАПИСЕЙ</b></div>';
+ var dayHW=HW.filter(function(h){return h.day===sel});
+
+ if(!dayHW.length){
+  hw.innerHTML+='<div class="hw-empty">На этот день пока нет записанных заданий</div>';
+ }else{
+  dayHW.forEach(function(h){
+   var item=document.createElement('div');
+   item.className='hw';
+   item.textContent='';
+   var label=document.createElement('div');
+   label.className='hw-t';
+   label.innerHTML='<b>'+FULL[h.day]+' · Урок '+h.lesson+'</b>';
+   var text=document.createElement('span');
+   text.textContent=h.text;
+   label.appendChild(text);
+   item.appendChild(label);
+   item.onclick=function(){openLessonHW(h.day,h.lesson)};
+   hw.appendChild(item);
+  });
+ }
+
+ var list=document.getElementById('list');
+ list.innerHTML='';
+ d.forEach(function(l){
+  var style=STY[l.name]||['📚','#4da3ff'];
+  var item=document.createElement('div');
+  item.className='lesson'+(current>l.b?' past':'')+
+   (sel===today&&current>=l.a&&current<=l.b?' now':'');
+  item.style.setProperty('--c',style[1]);
+  item.innerHTML=
+   '<div class="num">'+style[0]+'</div>'+
+   '<div><div class="name">'+l.name+'</div>'+
+   '<div class="time">'+fmt(l.a)+' — '+fmt(l.b)+'</div></div>'+
+   '<div class="room"><small>КАБ.</small><b>'+(l.room||'—')+'</b></div>';
+  item.onclick=function(){openLessonHW(sel,l.n)};
+  list.appendChild(item);
+ });
+}
+
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape')closeSheet();
+});
+
+render();
+setInterval(render,20000);
+
