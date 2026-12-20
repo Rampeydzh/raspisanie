@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Расписание уроков 5Ж</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050a14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Расписание уроков 5Ж">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap">
+<style>
+:root{
+  --bg:#eef3fb;--card:rgba(255,255,255,.86);--line:#d6e1f2;--ink:#14233a;--mute:#64758f;
+  --accent:#0a84ff;--accent2:#5b5bff;--glow:rgba(10,132,255,.25);--grid:rgba(20,35,58,.05);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#050a14;--card:rgba(16,26,46,.72);--line:rgba(120,170,255,.16);--ink:#eaf2ff;--mute:#8497b8;
+    --accent:#19d3ff;--accent2:#5b7cff;--glow:rgba(25,211,255,.38);--grid:rgba(120,170,255,.05);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#050a14;--card:rgba(16,26,46,.72);--line:rgba(120,170,255,.16);--ink:#eaf2ff;--mute:#8497b8;
+  --accent:#19d3ff;--accent2:#5b7cff;--glow:rgba(25,211,255,.38);--grid:rgba(120,170,255,.05);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+   radial-gradient(520px 380px at 90% -5%,var(--glow),transparent 70%),
+   radial-gradient(460px 460px at -15% 35%,rgba(91,124,255,.20),transparent 70%),
+   linear-gradient(var(--grid) 1px,transparent 1px) 0 0/34px 34px,
+   linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/34px 34px}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:20px 14px 32px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;margin:2px 2px 16px}
+.kicker{font-size:11px;letter-spacing:3px;color:var(--accent);font-weight:700;text-transform:uppercase}
+h1{font-size:30px;line-height:1.1;margin:6px 0 0;font-weight:800}
+.date{color:var(--mute);font-size:13px;margin-top:4px;font-weight:500}
+.badge{border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;box-shadow:0 0 16px var(--glow),inset 0 0 10px var(--glow);white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-weight:700;font-size:14px;padding:11px 0;border-radius:14px;position:relative;transition:.2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tab.sel{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 6px 22px var(--glow)}
+.tab.today::after{content:"";position:absolute;top:6px;right:7px;width:6px;height:6px;border-radius:50%;background:#2dd4a0;box-shadow:0 0 8px #2dd4a0}
+.status{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 16px 15px;margin-bottom:14px;overflow:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.status::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--accent),var(--accent2));box-shadow:0 0 18px var(--accent)}
+.st-l{font-size:11px;letter-spacing:2.5px;font-weight:800;color:var(--accent);text-transform:uppercase}
+.st-m{font-size:19px;font-weight:800;margin:6px 0 3px;line-height:1.25}
+.st-s{font-size:13px;color:var(--mute);font-weight:500}
+.bar{height:6px;border-radius:99px;background:var(--line);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 12px var(--accent);transition:width .6s}
+.lesson{--c:#4da3ff;position:relative;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 12px;margin-bottom:9px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:up .45s both}
+.lesson::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--c);box-shadow:0 0 10px var(--c)}
+.lesson.past{opacity:.45}
+.lesson.now{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 8px 30px -6px var(--c);animation:up .45s both,pulse 2.4s ease-in-out infinite}
+.num{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.name{font-weight:700;font-size:15.5px;line-height:1.25}
+.time{color:var(--mute);font-size:12.5px;margin-top:3px;font-weight:500}
+.n{color:var(--c);font-weight:800}
+.room{text-align:center;min-width:54px;padding:6px 8px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.room small{display:block;font-size:9.5px;letter-spacing:1.5px;color:var(--mute);text-transform:uppercase;font-weight:700}
+.room b{font-size:16px;font-weight:800}
+.lesson .bar{grid-column:1/-1;margin-top:2px}
+.hw-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;margin:4px 4px 9px}
+.hw-h b{font-size:12px;color:var(--accent);letter-spacing:1px}
+.hw-empty{color:var(--mute);font-size:13px;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:14px;text-align:center;margin-bottom:6px}
+.hw{--c:#4da3ff;display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.hw input{display:none}
+.ck{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--c);margin-top:1px;display:grid;place-items:center}
+.hw input:checked+.ck{background:var(--c)}
+.hw input:checked+.ck::after{content:"✓";color:#04141c;font-size:14px;font-weight:800}
+.hw-t{font-size:14px;line-height:1.35}
+.hw-t b{display:block;font-size:13px;color:var(--c);margin-bottom:2px}
+.hw-t small{display:block;color:var(--mute);font-size:11.5px;margin-top:3px}
+.hw.done .hw-t{opacity:.45;text-decoration:line-through}
+#hw{margin-bottom:12px}
+.how{margin:16px 2px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.5}
+.how summary{font-weight:800;cursor:pointer}
+.how ol{margin:8px 0 0;padding-left:20px;color:var(--mute)}
+.note{color:var(--mute);font-size:11.5px;margin:16px 4px 0;text-align:center}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{box-shadow:0 0 0 1px var(--c),0 10px 38px -4px var(--c)}}
+@media (prefers-reduced-motion: reduce){.lesson,.lesson.now{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div><div class="kicker">Расписание уроков</div><h1 id="title">Сегодня</h1><div class="date" id="date"></div></div>
+    <div class="badge">5 «Ж»</div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="status" id="status"></div>
+  <div id="hw"></div>
+  <div id="list"></div>
+  <p class="note">Время примерное: старт в 13:50 (в четверг в 14:00), урок 40 мин, перемена 10 мин.</p>
+  <details class="how"><summary>📲 Как добавить на экран</summary><ol><li>Открой страницу в Chrome</li><li>Нажми ⋮ справа сверху</li><li>Выбери «Установить приложение» (если такого нет, то «Добавить на главный экран»)</li><li>Подтверди кнопкой «Установить» или «Добавить»</li></ol></details>
+</div>
+<script>
+// Настройки времени: поменяй здесь, если звонки другие
+var START=['13:50','13:50','13:50','14:00','13:50'];
+var LESSON=40, BREAK=10;
+
+var DAYS=['Пн','Вт','Ср','Чт','Пт'];
+var FULL=['Понедельник','Вторник','Среда','Четверг','Пятница'];
+var KAZ='Казахский язык и литература';
+var S=[
+ [['Всемирная история','116'],['Математика','313'],['Математика','313'],['Физкультура',''],['Русский язык','322'],['Русская литература','322']],
+ [['Математика','313'],['Русский язык','322'],['Естествознание','105'],['Естествознание','105'],['Музыка','320'],['Физкультура','']],
+ [[KAZ,'227/327'],[KAZ,'227/327'],['Английский язык','219/309'],['История Казахстана','116'],['История Казахстана','116']],
+ [['Классный час',''],['Английский язык','219/309'],['Английский язык','219/309'],['Русский язык','322'],['Русская литература','322'],['Художественный труд',''],['Художественный труд','']],
+ [[KAZ,'227/327'],[KAZ,'227/327'],['Информатика','112/113'],['Физкультура',''],['Математика','313'],['Математика','313']]
+];
+var STY={
+ 'Математика':['📐','#4da3ff'],'Русский язык':['✏️','#ff7a90'],'Русская литература':['📖','#ff9f5a'],
+ 'Казахский язык и литература':['🌙','#2dd4bf'],'Английский язык':['🔤','#a78bfa'],
+ 'Естествознание':['🌿','#4ade80'],'История Казахстана':['🏛️','#fbbf24'],'Всемирная история':['🌍','#f59e0b'],
+ 'Физкультура':['⚽','#34d399'],'Музыка':['🎵','#c084fc'],'Информатика':['💻','#22d3ee'],
+ 'Художественный труд':['🎨','#f472b6'],'Классный час':['👥','#94a3b8']
+};
+
+function mins(s){var p=s.split(':');return +p[0]*60+ +p[1]}
+function fmt(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function dur(m){m=Math.ceil(m);return m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин'}
+function slots(d){return S[d].map(function(l,i){var a=mins(START[d])+i*(LESSON+BREAK);return {n:i+1,name:l[0],room:l[1],a:a,b:a+LESSON}})}
+
+var HW=[
+/*HW*/
+];
+var done={};try{done=JSON.parse(localStorage.getItem('hwdone')||'{}')}catch(e){}
+function dueLabel(s){var d=new Date(s+'T00:00:00');return 'на '+['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]+', '+d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
+function renderHW(){
+  var box=document.getElementById('hw');
+  var items=HW.slice().sort(function(a,b){return a.due<b.due?-1:1});
+  var open=items.filter(function(h){return !done[h.id]}).length;
+  box.textContent='';
+  var hd=document.createElement('div');hd.className='hw-h';
+  var t1=document.createElement('span');t1.textContent='📝 Домашка';
+  var t2=document.createElement('b');t2.textContent=items.length?open+' из '+items.length:'пусто';
+  hd.appendChild(t1);hd.appendChild(t2);box.appendChild(hd);
+  if(!items.length){var em=document.createElement('div');em.className='hw-empty';em.textContent='Домашки пока нет';box.appendChild(em)}
+  items.forEach(function(h){
+    var st=STY[h.subj]||['📚','#4da3ff'];
+    var lb=document.createElement('label');lb.className='hw'+(done[h.id]?' done':'');lb.style.setProperty('--c',st[1]);
+    var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[h.id];
+    cb.onchange=function(){done[h.id]=cb.checked;try{localStorage.setItem('hwdone',JSON.stringify(done))}catch(e){}renderHW()};
+    var ck=document.createElement('span');ck.className='ck';
+    var tx=document.createElement('span');tx.className='hw-t';
+    var b=document.createElement('b');b.textContent=st[0]+' '+h.subj;
+    var sm=document.createElement('small');sm.textContent=dueLabel(h.due);
+    tx.appendChild(b);tx.appendChild(document.createTextNode(h.text));tx.appendChild(sm);
+    lb.appendChild(cb);lb.appendChild(ck);lb.appendChild(tx);box.appendChild(lb);
+  });
+}
+var dow=new Date().getDay();
+var today=(dow>=1&&dow<=5)?dow-1:-1;
+var sel=today>=0?today:0;
+function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}
+
+function render(){
+  var tabs=document.getElementById('tabs');
+  tabs.innerHTML='';
+  DAYS.forEach(function(n,i){
+    var b=document.createElement('button');
+    b.className='tab'+(i===sel?' sel':'')+(i===today?' today':'');
+    b.textContent=n;
+    b.onclick=function(){sel=i;render()};
+    tabs.appendChild(b);
+  });
+  var sl=slots(sel), now=nowMin(), isToday=(sel===today), cur=-1, next=null, pct=0;
+  document.getElementById('title').textContent=isToday?'Сегодня':FULL[sel];
+  document.getElementById('date').textContent=isToday?FULL[sel]+', '+new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'Уроков: '+sl.length+' · '+fmt(sl[0].a)+' – '+fmt(sl[sl.length-1].b);
+  var L,M,Sb,P='';
+  if(isToday){
+    for(var i=0;i<sl.length;i++){
+      if(now>=sl[i].a&&now<sl[i].b){cur=i;break}
+      if(now<sl[i].a&&!next){next=sl[i]}
+    }
+    if(cur>=0){
+      pct=Math.round((now-sl[cur].a)/LESSON*100);
+      L='Идёт урок';M=sl[cur].n+' урок · '+sl[cur].name;Sb='До конца '+dur(sl[cur].b-now)+' (в '+fmt(sl[cur].b)+')';
+      P='<div class="bar"><i style="width:'+pct+'%"></i></div>';
+    } else if(next&&next.n===1){
+      L='Скоро';M='Уроки начнутся в '+fmt(next.a);Sb='Через '+dur(next.a-now)+' · '+next.name;
+    } else if(next){
+      L='Перемена';M='Дальше '+next.n+' урок · '+next.name;Sb='Через '+dur(next.a-now)+(next.room?' · каб. '+next.room:'');
+    } else {
+      L='Готово';M='Уроки на сегодня закончились';Sb='Отдыхай';
+    }
+  } else if(today<0){
+    L='Выходной';M='Дальше — '+FULL[0].toLowerCase();Sb='Уроки начнутся в '+START[0];
+  } else {
+    L=FULL[sel];M=sl.length+' уроков';Sb='С '+fmt(sl[0].a)+' до '+fmt(sl[sl.length-1].b);
+  }
+  document.getElementById('status').innerHTML='<div class="st-l">'+L+'</div><div class="st-m">'+M+'</div><div class="st-s">'+Sb+'</div>'+P;
+  renderHW();
+  var list=document.getElementById('list');
+  list.innerHTML='';
+  sl.forEach(function(l,i){
+    var st=STY[l.name]||['📚','#4da3ff'];
+    var el=document.createElement('div');
+    el.className='lesson'+(i===cur?' now':'')+((isToday&&now>=l.b)?' past':'');
+    el.style.setProperty('--c',st[1]);
+    el.style.animationDelay=(i*0.05)+'s';
+    el.innerHTML='<div class="num">'+st[0]+'</div><div><div class="name"><span class="n">'+l.n+'.</span> '+l.name+'</div><div class="time">'+fmt(l.a)+' – '+fmt(l.b)+'</div></div><div>'+(l.room?'<div class="room"><small>каб.</small><b>'+l.room+'</b></div>':'')+'</div>';
+    list.appendChild(el);
+  });
+}
+render();
+setInterval(render,20000);
+</script>
+</body>
+</html>
