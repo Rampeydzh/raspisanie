@@ -391,7 +391,42 @@ document.addEventListener('keydown',function(e){
  if(e.key==='Escape')closeSheet();
 });
 
-render();
+render(); function render(){
+ var tabs=document.getElementById('tabs');
+ tabs.innerHTML='';
+ DAYS.forEach(function(day,i){
+  var b=document.createElement('button');
+  b.className='tab'+(i===sel?' sel':'')+(i===today?' today':'');
+  b.textContent=day;
+  b.onclick=function(){sel=i;render()};
+  tabs.appendChild(b);
+ });
+
+ var d=slots(sel);
+ document.getElementById('title').textContent=FULL[sel];
+ document.getElementById('date').textContent='Уроков: '+d.length;
+
+ var status=document.getElementById('status');
+ status.innerHTML='<div class="st-l">РАСПИСАНИЕ</div><div class="st-m">'+FULL[sel]+'</div><div class="st-s">Всего уроков: '+d.length+'</div>';
+
+ var dashboard=document.getElementById('dashboard');
+ dashboard.innerHTML='<div class="dash-stat"><small>Всего уроков</small><strong>'+d.length+'</strong><span>За день</span></div>';
+
+ var hw=document.getElementById('hw');
+ hw.innerHTML='<div class="hw-h">Домашние задания</div><div class="hw-empty">На этот день пока нет записанных заданий</div>';
+
+ var list=document.getElementById('list');
+ list.innerHTML='';
+ d.forEach(function(l){
+  var style=STY[l.name]||['📚','#4da3ff'];
+  var item=document.createElement('div');
+  item.className='lesson';
+  item.style.setProperty('--c',style[1]);
+  item.innerHTML='<div class="num">'+style[0]+'</div><div><div class="name">'+l.name+'</div><div class="time">'+fmt(l.a)+' — '+fmt(l.b)+'</div></div><div class="room"><small>КАБ.</small><b>'+(l.room||'—')+'</b></div>';
+  item.onclick=function(){openLessonHW(sel,l.n)};
+  list.appendChild(item);
+ });
+}
 setInterval(render,20000);
 </script>
 </body>
