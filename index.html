@@ -100,142 +100,317 @@ h1{font-size:28px}
  .name{font-size:13.5px}
  .room{min-width:44px}
 }
-
+      </style>.lesson:active{transform:scale(.99)}
+@media(max-width:380px){
+  .wrap{padding:20px 14px 32px}
+  .lesson{grid-template-columns:34px 1fr auto;gap:9px;padding:10px}
+  .num{width:34px;height:34px;font-size:18px;border-radius:11px}
+  .name{font-size:14px}
+  .room{min-width:46px;padding:5px}
+  .room b{font-size:14px}
+  .tabs{gap:6px}
+  .tab{font-size:12px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="head">
-    <div><div class="kicker">Расписание уроков</div><h1 id="title">Сегодня</h1><div class="date" id="date"></div></div>
+  <header class="head">
+    <div>
+      <div class="kicker">Расписание уроков</div>
+      <h1 id="title">Сегодня</h1>
+      <div class="date" id="date"></div>
+    </div>
     <div class="badge">5 «Ж»</div>
-  </div>
+  </header>
+
   <div class="tabs" id="tabs"></div>
-  <div class="status" id="status"></div>
-  <div id="hw"></div>
-  <div id="list"></div>
-  <p class="note">Время примерное: старт в 13:50 (в четверг в 14:00), урок 40 мин, перемена 10 мин.</p>
-  <details class="how"><summary>📲 Как добавить на экран</summary><ol><li>Открой страницу в Chrome</li><li>Нажми ⋮ справа сверху</li><li>Выбери «Установить приложение» (если такого нет, то «Добавить на главный экран»)</li><li>Подтверди кнопкой «Установить» или «Добавить»</li></ol></details>
+  <section class="status" id="status"></section>
+  <div id="lessons"></div>
+
+  <section id="hw">
+    <div class="hw-h">Домашние задания <b>МОИ ЗАДАНИЯ</b></div>
+    <div id="hw-list"></div>
+  </section>
+
+  <details class="how">
+    <summary>▶ Как добавить на экран</summary>
+    <ol>
+      <li>Нажми на три точки браузера.</li>
+      <li>Выбери «Добавить на главный экран».</li>
+      <li>Подтверди установку.</li>
+    </ol>
+  </details>
+
+  <div class="note">Расписание 5 «Ж»</div>
 </div>
 
-<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()">
-  <section class="sheet" role="dialog" aria-modal="true" aria-label="Домашнее задание" onclick="event.stopPropagation()">
+<div class="sheet-overlay" id="sheet-overlay">
+  <section class="sheet">
     <div class="sheet-handle"></div>
-    <div class="sheet-top"><div class="sheet-title">Домашнее задание</div><button class="icon-btn" onclick="closeSheet()" aria-label="Закрыть">×</button></div>
-    <div id="sheetContent"></div>
-    <div class="sheet-actions">
-      <button class="action-btn primary" id="editToggle" onclick="toggleForm()">Добавить / изменить ДЗ</button>
-      <button class="action-btn" id="deleteBtn" onclick="deleteHW()" style="display:none">Удалить ДЗ</button>
+    <div class="sheet-top">
+      <div class="sheet-title">Домашнее задание</div>
+      <button class="icon-btn" id="close-sheet">×</button>
     </div>
-    <div class="hw-form" id="hwForm">
-      <label class="form-label" for="hwInput">Текст домашнего задания</label>
-      <textarea class="form-input" id="hwInput" placeholder="Напиши домашнее задание..."></textarea>
-      <button class="action-btn primary" style="width:100%" onclick="saveHW()">Сохранить</button>
-      <div class="saved-note">Задания сохраняются только в памяти этого браузера на этом устройстве. Для общего доступа с других телефонов понадобится облачная база данных.</div>
+    <div class="sheet-text" id="sheet-text"></div>
+    <div class="sheet-actions">
+      <button class="action-btn primary" id="edit-hw">Добавить / изменить ДЗ</button>
+      <button class="action-btn" id="delete-hw">Удалить ДЗ</button>
+    </div>
+    <div class="hw-form" id="hw-form">
+      <label class="form-label" for="hw-input">Текст домашнего задания</label>
+      <textarea class="form-input" id="hw-input" placeholder="Напиши домашнее задание..."></textarea>
+      <button class="action-btn primary" id="save-hw">Сохранить</button>
+      <div class="saved-note">Задания сохраняются в браузере на этом устройстве.</div>
     </div>
   </section>
 </div>
 
-<script>
-var START=['13:50','13:50','13:50','14:00','13:50'];
-var LESSON=40,BREAK=10;
-var DAYS=['Пн','Вт','Ср','Чт','Пт'];
-var FULL=['Понедельник','Вторник','Среда','Четверг','Пятница'];
-var KAZ='Казахский язык и литература';
-var S=[
+<script>const START=['13:50','13:50','13:50','14:00','13:50'];
+const LESSON=40, BREAK=10;
+const DAYS=['Пн','Вт','Ср','Чт','Пт'];
+const FULL=['Понедельник','Вторник','Среда','Четверг','Пятница'];
+
+const S=[
  [['Всемирная история','116'],['Математика','313'],['Математика','313'],['Физкультура',''],['Русский язык','322'],['Русская литература','322']],
  [['Математика','313'],['Русский язык','322'],['Естествознание','105'],['Естествознание','105'],['Музыка','320'],['Физкультура','']],
- [[KAZ,'227/327'],[KAZ,'227/327'],['Английский язык','219/309'],['История Казахстана','116'],['История Казахстана','116']],
+ [['Казахский язык и литература','227/327'],['Казахский язык и литература','227/327'],['Английский язык','219/309'],['История Казахстана','116'],['История Казахстана','116']],
  [['Классный час',''],['Английский язык','219/309'],['Английский язык','219/309'],['Русский язык','322'],['Русская литература','322'],['Художественный труд',''],['Художественный труд','']],
- [[KAZ,'227/327'],[KAZ,'227/327'],['Информатика','112/113'],['Физкультура',''],['Математика','313'],['Математика','313']]
+ [['Казахский язык и литература','227/327'],['Казахский язык и литература','227/327'],['Информатика','112/113'],['Физкультура',''],['Математика','313'],['Математика','313']]
 ];
-var STY={
- 'Математика':['📐','#4da3ff'],'Русский язык':['✏️','#ff7a90'],'Русская литература':['📖','#ff9f5a'],
- 'Казахский язык и литература':['🌙','#2dd4bf'],'Английский язык':['🔤','#a78bfa'],
- 'Естествознание':['🌿','#4ade80'],'История Казахстана':['🏛️','#fbbf24'],'Всемирная история':['🌍','#f59e0b'],
- 'Физкультура':['⚽','#34d399'],'Музыка':['🎵','#c084fc'],'Информатика':['💻','#22d3ee'],
- 'Художественный труд':['🎨','#f472b6'],'Классный час':['👥','#94a3b8']
-};
-function mins(s){var p=s.split(':');return +p[0]*60+ +p[1]}
-function fmt(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-function dur(m){m=Math.ceil(m);return m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин'}
-function slots(d){return S[d].map(function(l,i){var a=mins(START[d])+i*(LESSON+BREAK);return {n:i+1,name:l[0],room:l[1],a:a,b:a+LESSON}})}
-var HW=[];
-try{HW=JSON.parse(localStorage.getItem('lessonHW')||'[]');if(!Array.isArray(HW))HW=[]}catch(e){HW=[]}
-var done={};try{done=JSON.parse(localStorage.getItem('hwdone')||'{}')}catch(e){}
-function saveAllHW(){try{localStorage.setItem('lessonHW',JSON.stringify(HW))}catch(e){alert('Не удалось сохранить. Возможно, память браузера заполнена.')}}
 
-var dow=new Date().getDay(),today=(dow>=1&&dow<=5)?dow-1:-1,sel=today>=0?today:0;
-var activeDay=0,activeLesson=1;
-function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}
-function getHW(day,lesson){return HW.find(function(h){return h.day===day&&h.lesson===lesson})}
-function openLessonHW(day,lesson){
- activeDay=day;activeLesson=lesson;
- var h=getHW(day,lesson),content=document.getElementById('sheetContent');
- content.textContent='';
- if(h&&h.text.trim()){
-   var tx=document.createElement('div');tx.className='sheet-text';tx.textContent=h.text;content.appendChild(tx);
-   document.getElementById('deleteBtn').style.display='block';
- }else{
-   var empty=document.createElement('div');empty.className='sheet-empty';empty.textContent='Домашнее задание не задано';content.appendChild(empty);
-   document.getElementById('deleteBtn').style.display='none';
- }
- document.getElementById('hwInput').value=h?h.text:'';
- document.getElementById('hwForm').classList.remove('show');
- document.getElementById('editToggle').textContent=h?'Изменить ДЗ':'Добавить ДЗ';
- document.getElementById('sheetOverlay').classList.add('open');
+const STY={
+'Математика':['📐','#4da3ff'],
+'Русский язык':['✏️','#ff7a90'],
+'Русская литература':['📖','#ff9f5a'],
+'Казахский язык и литература':['🌙','#2dd4bf'],
+'Английский язык':['🔤','#a78bfa'],
+'Естествознание':['🌿','#4ade80'],
+'История Казахстана':['🏛️','#fbbf24'],
+'Всемирная история':['🌍','#f59e0b'],
+'Физкультура':['⚽','#34d399'],
+'Музыка':['🎵','#f472b6'],
+'Информатика':['💻','#38bdf8'],
+'Классный час':['⭐','#facc15'],
+'Художественный труд':['🎨','#fb923c']
+};
+
+let sel=new Date().getDay()-1;
+const today=sel;
+if(sel<0||sel>4)sel=0;
+
+let HW=[];
+let done={};
+let activeDay=0;
+let activeLesson=0;
+
+try{
+ HW=JSON.parse(localStorage.getItem('lessonHW')||'[]');
+ done=JSON.parse(localStorage.getItem('hwdone')||'{}');
+}catch(e){HW=[];done={};}
+
+function saveAllHW(){
+ try{
+  localStorage.setItem('lessonHW',JSON.stringify(HW));
+ }catch(e){}
 }
-function closeSheet(){document.getElementById('sheetOverlay').classList.remove('open')}
-function toggleForm(){document.getElementById('hwForm').classList.toggle('show');document.getElementById('hwInput').focus()}
-function saveHW(){
- var value=document.getElementById('hwInput').value.trim();
- if(!value){alert('Напиши текст домашнего задания.');return}
- var h=getHW(activeDay,activeLesson);
- if(h)h.text=value;else HW.push({day:activeDay,lesson:activeLesson,text:value});
- saveAllHW();openLessonHW(activeDay,activeLesson);
+
+function timeToMin(t){
+ const p=t.split(':').map(Number);
+ return p[0]*60+p[1];
 }
-function deleteHW(){
- if(!confirm('Удалить домашнее задание?'))return;
- HW=HW.filter(function(h){return !(h.day===activeDay&&h.lesson===activeLesson)});
- saveAllHW();openLessonHW(activeDay,activeLesson);
+
+function fmt(n){
+ return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 }
-function renderHW(){
- var box=document.getElementById('hw'),items=HW.slice(),open=items.length;
- box.textContent='';
- var hd=document.createElement('div');hd.className='hw-h';
- var t1=document.createElement('span');t1.textContent='📝 Домашка';
- var t2=document.createElement('b');t2.textContent=items.length?items.length+' заданий':'пусто';
- hd.appendChild(t1);hd.appendChild(t2);box.appendChild(hd);
- if(!items.length){var em=document.createElement('div');em.className='hw-empty';em.textContent='Домашки пока нет. Нажми на урок, чтобы добавить ДЗ.';box.appendChild(em);return}
- items.sort(function(a,b){return a.day-b.day||a.lesson-b.lesson});
- items.forEach(function(h){
-  var subj=S[h.day]&&S[h.day][h.lesson-1]?S[h.day][h.lesson-1][0]:'Урок';
-  var st=STY[subj]||['📚','#4da3ff'];
-  var lb=document.createElement('label');lb.className='hw';lb.style.setProperty('--c',st[1]);
-  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[h.day+'-'+h.lesson];
-  cb.onchange=function(){done[h.day+'-'+h.lesson]=cb.checked;try{localStorage.setItem('hwdone',JSON.stringify(done))}catch(e){}renderHW()};
-  var ck=document.createElement('span');ck.className='ck';
-  var tx=document.createElement('span');tx.className='hw-t';
-  var b=document.createElement('b');b.textContent=DAYS[h.day]+' · '+h.lesson+' урок · '+subj;
-  var sm=document.createElement('small');sm.textContent='Нажми, чтобы открыть урок';
-  tx.appendChild(b);tx.appendChild(document.createTextNode(h.text));tx.appendChild(sm);
-  lb.appendChild(cb);lb.appendChild(ck);lb.appendChild(tx);
-  lb.onclick=function(e){if(e.target!==cb){openLessonHW(h.day,h.lesson)}};
-  box.appendChild(lb);
+
+function dur(n){
+ n=Math.max(0,n);
+ const h=Math.floor(n/60);
+ const m=n%60;
+ return h?h+' ч '+m+' мин':m+' мин';
+}
+
+function nowMin(){
+ const d=new Date();
+ return d.getHours()*60+d.getMinutes();
+}
+
+function slots(day){
+ let t=timeToMin(START[day]);
+ return S[day].map((x,i)=>{
+  const a=t;
+  const b=a+LESSON;
+  t=b+BREAK;
+  return {n:i+1,name:x[0],room:x[1],a,b};
  });
 }
+
+function getHW(day,lesson){
+ return HW.find(h=>h.day===day&&h.lesson===lesson);
+}
+
+function openLessonHW(day,lesson){
+ activeDay=day;
+ activeLesson=lesson;
+ const h=getHW(day,lesson);
+ document.getElementById('sheet-text').textContent=h?h.text:'Домашнее задание пока не добавлено.';
+ document.getElementById('hw-input').value=h?h.text:'';
+ document.getElementById('hw-form').classList.remove('show');
+ document.getElementById('delete-hw').style.display=h?'block':'none';
+ document.getElementById('sheet-overlay').classList.add('open');
+}
+
+function closeSheet(){
+ document.getElementById('sheet-overlay').classList.remove('open');
+}
+
+function saveHW(){
+ const text=document.getElementById('hw-input').value.trim();
+ if(!text)return;
+ HW=HW.filter(h=>!(h.day===activeDay&&h.lesson===activeLesson));
+ HW.push({day:activeDay,lesson:activeLesson,text});
+ saveAllHW();
+ document.getElementById('sheet-text').textContent=text;
+ document.getElementById('hw-form').classList.remove('show');
+ document.getElementById('delete-hw').style.display='block';
+ renderHW();
+}
+
+function deleteHW(){
+ HW=HW.filter(h=>!(h.day===activeDay&&h.lesson===activeLesson));
+ saveAllHW();
+ document.getElementById('sheet-text').textContent='Домашнее задание удалено.';
+ document.getElementById('delete-hw').style.display='none';
+ renderHW();
+}
+
+function renderHW(){
+ const box=document.getElementById('hw-list');
+ box.innerHTML='';
+ if(!HW.length){
+  box.innerHTML='<div class="hw-empty">Домашних заданий пока нет. Нажми на урок, чтобы добавить ДЗ.</div>';
+  return;
+ }
+ HW.sort((a,b)=>a.day-b.day||a.lesson-b.lesson);
+ HW.forEach(h=>{
+  const subject=S[h.day][h.lesson-1][0];
+  const el=document.createElement('div');
+  el.className='hw';
+  el.style.setProperty('--c',(STY[subject]||['','#4da3ff'])[1]);
+  const check=document.createElement('input');
+  check.type='checkbox';
+  check.checked=!!done[h.day+'-'+h.lesson];
+  const mark=document.createElement('span');
+  mark.className='ck';
+  const txt=document.createElement('span');
+  txt.className='hw-t';
+  const title=document.createElement('b');
+  title.textContent=DAYS[h.day]+' · '+h.lesson+' урок · '+subject;
+  txt.appendChild(title);
+  txt.appendChild(document.createTextNode(h.text));
+  el.appendChild(check);
+  el.appendChild(mark);
+  el.appendChild(txt);
+  check.addEventListener('change',()=>{
+   done[h.day+'-'+h.lesson]=check.checked;
+   localStorage.setItem('hwdone',JSON.stringify(done));
+   renderHW();
+  });
+  el.addEventListener('click',e=>{
+   if(e.target!==check)openLessonHW(h.day,h.lesson);
+  });
+  if(check.checked)el.classList.add('done');
+  box.appendChild(el);
+ });
+}
+
 function render(){
- var tabs=document.getElementById('tabs');tabs.innerHTML='';
- DAYS.forEach(function(n,i){var b=document.createElement('button');b.className='tab'+(i===sel?' sel':'')+(i===today?' today':'');b.textContent=n;b.onclick=function(){sel=i;render()};tabs.appendChild(b)});
- var sl=slots(sel),now=nowMin(),isToday=(sel===today),cur=-1,next=null,pct=0;
+ const tabs=document.getElementById('tabs');
+ tabs.innerHTML='';
+ DAYS.forEach((name,i)=>{
+  const b=document.createElement('button');
+  b.className='tab'+(i===sel?' sel':'')+(i===today?' today':'');
+  b.textContent=name;
+  b.onclick=()=>{sel=i;render()};
+  tabs.appendChild(b);
+ });
+
+ const sl=slots(sel);
+ const now=nowMin();
+ const isToday=sel===today;
+ let cur=-1,next=null;
+
  document.getElementById('title').textContent=isToday?'Сегодня':FULL[sel];
- document.a('date').textContent=isToday?FULL[sel]+', '+new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'Уроков: '+sl.length+' · '+fmt(sl[0].a)+' – '+fmt(sl[sl.length-1].b);
- var L,M,Sb,P='';
+ document.getElementById('date').textContent=isToday
+  ?FULL[sel]+', '+new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})
+  :'Уроков: '+sl.length+' · '+fmt(sl[0].a)+' – '+fmt(sl[sl.length-1].b);
+
+ let L,M,Sb,P='';
+
  if(isToday){
-  for(var i=0;i<sl.length;i++){if(now>=sl[i].a&&now<sl[i].b){cur=i;break}if(now<sl[i].a&&!next){next=sl[i]}}
-  if(cur>=0){pct=Math.round((now-sl[cur].a)/LESSON*100);L='Идёт урок';M=sl[cur].n+' урок · '+sl[cur].name;Sb='До конца '+dur(sl[cur].b-now)+' (в '+fmt(sl[cur].b)+')';P='<div class="bar"><i style="width:'+pct+'%"></i></div>'}
-  else if(next&&next.n===1){L='Скоро';M='Уроки начнутся в '+fmt(next.a);Sb='Через '+dur(next.a-now)+' · '+next.name}
-  else if(next){L='Перемена';M='Дальше '+next.n+' урок · '+next.name;Sb='Через '+dur(next.a-now)+(next.room?' · каб. '+next.room:'')}
-  else{L='Готово';M='Уроки на сегодня закончились';Sb='Отдыхай'}
- }else if(today<0){L='Выходной';M='Дальше — '+FULL[0].toLowerCase();Sb='Уроки начнутся в '+START[0]}
- else{L=FULL[sel];M=sl.length+' уроков';Sb='С '+fmt(sl[0].a)+' до '+fmt(sl[sl.length-1].b)}
- document.getElementById('status').innerHTML='<div class="st-l">'+L+'</div><div class="st-m">'+M+'</div><div class="st-s">'
+  for(let i=0;i<sl.length;i++){
+   if(now>=sl[i].a&&now<sl[i].b){cur=i;break}
+   if(now<sl[i].a&&!next)next=sl[i];
+  }
+  if(cur>=0){
+   const pct=Math.round((now-sl[cur].a)/LESSON*100);
+   L='Идёт урок';
+   M=sl[cur].n+' урок · '+sl[cur].name;
+   Sb='До конца '+dur(sl[cur].b-now)+' (в '+fmt(sl[cur].b)+')';
+   P='<div class="bar"><i style="width:'+pct+'%"></i></div>';
+  }else if(next){
+   L=next.n===1?'Скоро':'Перемена';
+   M=next.n===1?'Уроки начнутся в '+fmt(next.a):'Дальше '+next.n+' урок · '+next.name;
+   Sb='Через '+dur(next.a-now);
+  }else{
+   L='Готово';M='Уроки на сегодня закончились';Sb='Отдыхай';
+  }
+ }else if(today<0){
+  L='Выходной';M='Дальше — '+FULL[0].toLowerCase();Sb='Уроки начнутся в '+START[0];
+ }else{
+  L=FULL[sel];M=sl.length+' уроков';Sb='С '+fmt(sl[0].a)+' до '+fmt(sl[sl.length-1].b);
+ }
+
+ document.getElementById('status').innerHTML=
+  '<div class="st-l">'+L+'</div><div class="st-m">'+M+'</div><div class="st-s">'+Sb+'</div>'+P;
+
+ const list=document.getElementById('lessons');
+ list.innerHTML='';
+
+ sl.forEach((l,i)=>{
+  const st=STY[l.name]||['📚','#4da3ff'];
+  const el=document.createElement('div');
+  el.className='lesson'+(i===cur?' now':'')+((isToday&&now>=l.b)?' past':'');
+  el.style.setProperty('--c',st[1]);
+  el.style.animationDelay=(i*.05)+'s';
+  el.innerHTML=
+   '<div class="num">'+st[0]+'</div>'+
+   '<div><div class="name"><span class="n">'+l.n+'.</span> '+l.name+'</div>'+
+   '<div class="time">'+fmt(l.a)+' – '+fmt(l.b)+'</div></div>'+
+   '<div>'+(l.room?'<div class="room"><small>каб.</small><b>'+l.room+'</b></div>':'')+'</div>';
+  el.onclick=()=>openLessonHW(sel,l.n);
+  list.appendChild(el);
+ });
+ renderHW();
+}
+
+document.getElementById('close-sheet').onclick=closeSheet;
+document.getElementById('sheet-overlay').addEventListener('click',e=>{
+ if(e.target.id==='sheet-overlay')closeSheet();
+});
+document.getElementById('edit-hw').onclick=()=>{
+ document.getElementById('hw-form').classList.toggle('show');
+};
+document.getElementById('save-hw').onclick=saveHW;
+document.getElementById('delete-hw').onclick=deleteHW;
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeSheet();
+});
+
+render();
+setInterval(render,20000);
+</script>
+</body>
+</html>
